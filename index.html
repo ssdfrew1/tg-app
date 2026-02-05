@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root { --neon: #00ff41; --bg: #0d0d0d; }
+        body { background: var(--bg); color: var(--neon); font-family: 'Consolas', monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        .container { width: 90%; border: 1px solid var(--neon); padding: 20px; box-shadow: 0 0 15px rgba(0, 255, 65, 0.2); }
+        h1 { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid var(--neon); padding-bottom: 10px; }
+        textarea { width: 100%; background: #000; border: 1px solid #333; color: var(--neon); padding: 10px; margin: 15px 0; font-family: inherit; resize: none; box-sizing: border-box; }
+        textarea:focus { outline: none; border-color: var(--neon); }
+        .btn { width: 100%; background: var(--neon); color: #000; border: none; padding: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .btn:hover { background: #00cc33; box-shadow: 0 0 20px var(--neon); }
+        .footer { font-size: 0.7rem; margin-top: 15px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Terminal v3.1 Cloud</h1>
+        <p style="font-size: 0.8rem;">Target: DeepSeek-v3.1-Cloud</p>
+        <textarea id="promptInput" rows="5" placeholder="Введите команду или промпт..."></textarea>
+        <button class="btn" onclick="sendToBot()">Выполнить</button>
+        <div class="footer">Connected via Ollama Local Bridge</div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        function sendToBot() {
+            let prompt = document.getElementById("promptInput").value;
+            if (prompt.trim() === "") return;
+            
+            // Отправляем данные боту
+            tg.sendData(prompt);
+            tg.close();
+        }
+    </script>
+</body>
+</html>
