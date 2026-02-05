@@ -64,29 +64,49 @@
         }
 
         async function sendMessage() {
-            const input = document.getElementById('userInput');
-            const text = input.value.trim();
-            if (!text) return;
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    
+    // ВАЖНО: Проверь, чтобы ссылка начиналась с https
+    const tunnelUrl = "https://major-parents-kiss.loca.lt"; 
 
-            addMessage(text, 'user');
-            input.value = '';
-            input.style.height = 'auto';
+    if (!text) return;
 
-            const botMsgDiv = addMessage("", 'bot');
-            botMsgDiv.innerText = "Thinking...";
-            
-            try {
-                const response = await fetch(`${tunnelUrl}/chat`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prompt: text })
-                });
-                const data = await response.json();
-                await typeText(botMsgDiv, data.reply);
-            } catch (e) {
-                botMsgDiv.innerText = "❌ Ошибка туннеля.";
-            }
-        }
+    // Визуальный отклик кнопки
+    const btn = document.querySelector('.send-btn');
+    btn.style.opacity = '0.5';
+    btn.disabled = true;
+
+    addMessage(text, 'user');
+    input.value = '';
+    input.style.height = 'auto';
+
+    const botMsgDiv = addMessage("", 'bot');
+    botMsgDiv.innerText = "📡 Connecting to Cloud...";
+    
+    try {
+        console.log("Sending request to:", `${tunnelUrl}/chat`);
+        
+        const response = await fetch(`${tunnelUrl}/chat`, {
+            method: 'POST',
+            mode: 'cors', // Добавляем CORS режим явно
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: text })
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+        const data = await response.json();
+        await typeText(botMsgDiv, data.reply);
+
+    } catch (e) {
+        console.error("Fetch error:", e);
+        botMsgDiv.innerText = "❌ Ошибка: Сервер не отвечает или туннель упал. Проверь консоль Python!";
+    } finally {
+        btn.style.opacity = '1';
+        btn.disabled = false;
+    }
+}
     </script>
 </body>
 </html>
