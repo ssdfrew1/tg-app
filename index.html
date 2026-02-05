@@ -2,42 +2,62 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        :root { --neon: #00ff41; --bg: #0d0d0d; }
-        body { background: var(--bg); color: var(--neon); font-family: 'Consolas', monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
-        .container { width: 90%; border: 1px solid var(--neon); padding: 20px; box-shadow: 0 0 15px rgba(0, 255, 65, 0.2); }
-        h1 { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid var(--neon); padding-bottom: 10px; }
-        textarea { width: 100%; background: #000; border: 1px solid #333; color: var(--neon); padding: 10px; margin: 15px 0; font-family: inherit; resize: none; box-sizing: border-box; }
-        textarea:focus { outline: none; border-color: var(--neon); }
-        .btn { width: 100%; background: var(--neon); color: #000; border: none; padding: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
-        .btn:hover { background: #00cc33; box-shadow: 0 0 20px var(--neon); }
-        .footer { font-size: 0.7rem; margin-top: 15px; opacity: 0.5; }
+        :root { --apple-blue: #007AFF; --bg: #F2F2F7; }
+        body { 
+            background: var(--bg); 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0;
+        }
+        .card { 
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px; width: 100%; max-width: 400px;
+            padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+        }
+        h1 { font-size: 22px; font-weight: 600; color: #000; margin: 0 0 5px 0; }
+        p { font-size: 13px; color: #8E8E93; margin: 0 0 20px 0; }
+        textarea { 
+            width: 100%; border: none; border-radius: 12px; background: #E5E5EA;
+            padding: 15px; font-size: 16px; font-family: inherit;
+            box-sizing: border-box; margin-bottom: 20px; outline: none;
+        }
+        .btn { 
+            width: 100%; background: var(--apple-blue); color: white; border: none;
+            padding: 16px; border-radius: 14px; font-size: 17px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn:active { transform: scale(0.97); opacity: 0.8; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Terminal v3.1 Cloud</h1>
-        <p style="font-size: 0.8rem;">Target: DeepSeek-v3.1-Cloud</p>
-        <textarea id="promptInput" rows="5" placeholder="Введите команду или промпт..."></textarea>
-        <button class="btn" onclick="sendToBot()">Выполнить</button>
-        <div class="footer">Connected via Ollama Local Bridge</div>
+    <div class="card">
+        <h1>Cloud Terminal</h1>
+        <p>DeepSeek-v3.1 via Ollama</p>
+        <textarea id="promptInput" rows="6" placeholder="Введите запрос..."></textarea>
+        <button class="btn" id="mainButton">Отправить запрос</button>
     </div>
 
     <script>
         let tg = window.Telegram.WebApp;
         tg.expand();
-        tg.ready();
+        
+        // Настройка главной кнопки Telegram (внизу экрана)
+        tg.MainButton.setText("ОТПРАВИТЬ").hide();
+        
+        document.getElementById('mainButton').onclick = function() {
+            let prompt = document.getElementById("promptInput").value.trim();
+            if (prompt !== "") {
+                tg.sendData(prompt); // Отправка данных боту
+                // Окно закроется само после вызова sendData
+            }
+        };
 
-        function sendToBot() {
-            let prompt = document.getElementById("promptInput").value;
-            if (prompt.trim() === "") return;
-            
-            // Отправляем данные боту
-            tg.sendData(prompt);
-            tg.close();
-        }
+        tg.ready();
     </script>
 </body>
 </html>
